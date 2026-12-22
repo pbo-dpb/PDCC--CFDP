@@ -18,7 +18,7 @@
     "marked": "^18.4.4",
     "pinia": "^4.1.1",
     "vue": "^3.5.48",
-    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.2/xlsx-0.20.2.tgz"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
