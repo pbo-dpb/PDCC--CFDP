@@ -44,13 +44,13 @@ Git does not show which of these reached production.
 
 ## Next
 
-### 1. Retire the Lambda
+### 1. Remove the Lambda from AWS
 
-Once the new version has been stable in production, and if nothing else calls the functions:
+The code is gone from this repository, but the functions still exist in AWS. Once the new version has been stable in production, and if nothing else calls them:
 
-- delete both Lambda functions and their layer in AWS;
-- delete `server/` and `generate-lambda-layer.yml`;
-- delete the `LAMBDA_FUNCTION_URL_*` and `AWS_LAMBDA_FUNCTION_NAME_*` secrets. The AWS keys are still used for the S3 dev upload, but no longer need Lambda permissions.
+- delete both Lambda functions and their layer;
+- delete the `LAMBDA_FUNCTION_URL_*` and `AWS_LAMBDA_FUNCTION_NAME_*` secrets in GitHub;
+- remove Lambda permissions from the AWS keys, which are still used to upload the dev site to S3.
 
 ### 2. Fix the display and accessibility
 

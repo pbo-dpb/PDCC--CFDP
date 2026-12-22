@@ -8,6 +8,15 @@ const SUPPORTED_FUNCTIONS = ["IF", ...Object.keys(FUNCTIONS)];
 
 const isRange = (value) => value?.range !== undefined;
 
+/** Excel reads A2:A1 as A1:A2. */
+function rangeBounds(address) {
+    const { s, e } = utils.decode_range(address);
+    return {
+        start: { r: Math.min(s.r, e.r), c: Math.min(s.c, e.c) },
+        end: { r: Math.max(s.r, e.r), c: Math.max(s.c, e.c) },
+    };
+}
+
 /** Raised when a cell cannot be calculated. The message names the cell at fault. */
 export class CalculationError extends Error {}
 
@@ -120,8 +129,8 @@ export function createCalculator(workbook) {
 
         function readRange(node, context) {
             const sheet = sheetOf(node, context);
-            node.bounds ??= utils.decode_range(node.address);
-            const { s: start, e: end } = node.bounds;
+            node.bounds ??= rangeBounds(node.address);
+            const { start, end } = node.bounds;
             const range = [];
             for (let r = start.r; r <= end.r; r++) {
                 const row = [];

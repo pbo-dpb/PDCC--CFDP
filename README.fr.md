@@ -66,7 +66,7 @@ Les résultats sont calculés dans le navigateur à partir des formules du fichi
 
 ### Quand faut-il modifier le code?
 
-- **Le fichier utilise une fonction non prise en charge.** Les fonctions prises en charge sont `SUM` (`SOMME`), `IF` (`SI`), `MAX`, `MIN`, `AVERAGE` (`MOYENNE`), `AND` (`ET`), `OR` (`OU`), `SUMPRODUCT` (`SOMMEPROD`) et `SUMIF` (`SOMME.SI`, critères numériques seulement). Pour toute autre fonction, la vérification indique la cellule et le nom anglais de la fonction. Il faut alors réécrire la formule dans Excel, ou ajouter la fonction à `src/calculator/functions.js` avec un test dans `tests/calculator.test.mjs`.
+- **Le fichier utilise une fonction non prise en charge.** Les fonctions prises en charge sont `SUM` (`SOMME`), `IF` (`SI`), `MAX`, `MIN`, `AVERAGE` (`MOYENNE`), `AND` (`ET`), `OR` (`OU`), `SUMPRODUCT` (`SOMMEPROD`) et `SUMIF` (`SOMME.SI`, critères numériques seulement). Pour toute autre fonction, la vérification indique la cellule et le nom anglais de la fonction. Il faut alors réécrire la formule dans Excel, ou ajouter la fonction à `src/calculator/functions.js` avec un test dans `tests/excelBehaviour.test.mjs`.
 - **La feuille `machine_readable` nécessite une nouvelle unité, un nouveau type de ligne ou une nouvelle colonne.**
 
 Les plages nommées, les tableaux Excel, les références à des colonnes entières (`A:A`) et les liens vers d'autres fichiers ne sont pas pris en charge. Utiliser plutôt des références de cellules ordinaires.

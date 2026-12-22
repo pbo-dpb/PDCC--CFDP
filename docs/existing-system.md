@@ -24,8 +24,7 @@ The model lives in one Excel workbook, `src/assets/payload.xlsx`, maintained by 
 | `src/assets/payload.xlsx` | The live workbook |
 | `src/assets/payload-archive.xlsx` | Previous workbook, kept by hand; no code uses it |
 | `scripts/check-workbook.mjs` | Command-line version of the workbook check |
-| `tests/` | Automated tests, with two past workbooks as fixtures |
-| `server/`, `generate-lambda-layer.yml` | Former Lambda backend, no longer used (see [below](#the-former-lambda)) |
+| `tests/` | Automated tests, using two past workbooks and six fake ones (see [Tests](#tests)) |
 | `.github/workflows/deploy.yml` | Deployment |
 
 ## The workbook
@@ -104,7 +103,7 @@ Supported functions: `SUM`, `IF`, `MAX`, `MIN`, `AVERAGE`, `AND`, `OR`, `SUMPROD
 
 **The calculator never guesses.** An unsupported function, a link to another file, a circular reference or an Excel error such as `#DIV/0!` stops the calculation and names the cell.
 
-To add a function, add it to `FUNCTIONS` in `functions.js`, with a test in `tests/calculator.test.mjs`.
+To add a function, add it to `FUNCTIONS` in `functions.js`, with tests in `tests/excelBehaviour.test.mjs`.
 
 ## The workbook check
 
@@ -138,6 +137,47 @@ The tool then runs entirely from the local `payload.xlsx`, so a new workbook can
 npm test
 ```
 
+## Tests
+
+`npm test` runs everything in a few seconds, without AWS, Excel or Python.
+
+| File in `tests/` | What it covers |
+| --- | --- |
+| `excelBehaviour.test.mjs` | One formula per test, with the result Excel gives, and everything the calculator must refuse |
+| `calculator.test.mjs` | Two real past workbooks, compared with Excel and the former Python engine |
+| `synthetic.test.mjs` | Six fake workbooks: results, changed assumptions and years, and mistakes the check must reject |
+| `checkWorkbook.test.mjs` | Mistakes introduced into a real workbook |
+| `store.test.mjs` | What the page does with a workbook: finding years and rows, saving entries, errors |
+
+None of the expected results depend on the current `payload.xlsx`, so updating it does not break the tests.
+
+### Fake workbooks
+
+They share nothing with the real workbook except the `machine_readable` rules, to prove that the tool does not depend on a particular layout.
+
+| File in `tests/fixtures/synthetic/` | What is different |
+| --- | --- |
+| `single-sheet.xlsx` | All formulas are on `machine_readable`; no other sheet |
+| `shuffled-layout.xlsx` | Columns and rows in another order with gaps, three inputs, accents and apostrophes in sheet names, quarterly model |
+| `vertical-months.xlsx` | 60 months running down the sheet, matched to years with `SUMIF` and `SUMPRODUCT` |
+| `tiered-rates.xlsx` | Three years, one input, nested conditions, compounding, cap and floor |
+| `zigzag.xlsx` | Seven years in columns Y to AE; each year passes through three sheets, one from right to left |
+| `minimal.xlsx` | One year, one input, one result |
+
+Each is defined in `tests/synthetic/models.mjs`, once as Excel formulas and once as plain JavaScript. The calculator must agree with that JavaScript and with the Python engine. The files were not saved by Excel: their stored values come from the Python engine.
+
+After changing `models.mjs` or `scenarios.mjs`, regenerate the files. This is the only step that needs Python, in an environment prepared with:
+
+```bash
+pip install -r tests/synthetic/requirements.txt
+```
+
+Then:
+
+```bash
+PYTHON=path/to/python node tests/synthetic/generate.mjs
+```
+
 ## Updating the workbook
 
 1. Save the workbook in Excel with a few non-zero inputs, and replace `src/assets/payload.xlsx`.
@@ -154,9 +194,9 @@ npm test
 
 ## The former Lambda
 
-Until December 2026, a Python Lambda recalculated the workbook with the `formulas` library. It took about 10 seconds per request, mostly because it recompiled every formula each time.
+Until December 2026, a Python Lambda recalculated the workbook with the `formulas` library. It took about 10 seconds per request, mostly because it recompiled every formula each time. Its code was removed from this repository but remains in the git history, up to commit `dc002b0`.
 
-The code is still in `server/`, but nothing calls or deploys it. The functions that exist in AWS were left as they are: **the version of the site currently in production needs them until the new `dist.zip` is installed.** The reference results in `tests/fixtures/*.json` come from this engine.
+The functions in AWS were not touched: **the version of the site that used them needs them until the new `dist.zip` is installed.** The tests still use the same Python library as an independent reference.
 
 ## Known issues
 

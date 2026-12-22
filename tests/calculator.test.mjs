@@ -13,7 +13,7 @@ function evaluate(formula, cells = {}) {
 const isClose = (a, b) =>
     Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
 
-// The references were produced by the former Lambda engine (server/, Python "formulas" 1.3.4).
+// The references were produced by the former Lambda engine (Python "formulas" 1.3.4).
 for (const name of ["2023-12-01", "2026-07-14"]) {
     test(`matches the former Python engine: workbook ${name}`, () => {
         const calculator = createCalculator(loadWorkbook(name));

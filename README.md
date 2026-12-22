@@ -66,7 +66,7 @@ Results are calculated in the browser from the formulas in `src/assets/payload.x
 
 ### When a code change is needed
 
-- **The spreadsheet uses an unsupported function.** The supported functions are `SUM`, `IF`, `MAX`, `MIN`, `AVERAGE`, `AND`, `OR`, `SUMPRODUCT` and `SUMIF` (numeric criteria only). For any other, the check names the cell and the function. Either rewrite the formula in Excel, or add the function to `src/calculator/functions.js` with a test in `tests/calculator.test.mjs`.
+- **The spreadsheet uses an unsupported function.** The supported functions are `SUM`, `IF`, `MAX`, `MIN`, `AVERAGE`, `AND`, `OR`, `SUMPRODUCT` and `SUMIF` (numeric criteria only). For any other, the check names the cell and the function. Either rewrite the formula in Excel, or add the function to `src/calculator/functions.js` with a test in `tests/excelBehaviour.test.mjs`.
 - **The `machine_readable` sheet needs a new unit, row type or column.**
 
 Named ranges, Excel tables, whole-column references (`A:A`) and links to other files are not supported. Use ordinary cell references instead.

@@ -3,7 +3,7 @@
  *
  * Function arguments are either single values or { range: [[…], …] } for anything read from cells.
  * The distinction matters: Excel's SUM ignores text found in a cell, but not text passed directly.
- * To support a new function, add it here with a test in tests/calculator.test.mjs.
+ * To support a new function, add it here with a test in tests/excelBehaviour.test.mjs.
  */
 
 export function toNumber(value) {
