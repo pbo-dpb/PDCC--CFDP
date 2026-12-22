@@ -8,5 +8,5 @@
     "units_percents": "%",
     "ouputsTitle": "Résultats",
     "cta": "Calculer",
-    "maintenance": "L'outil est en cours de maintenance. Veuillez réessayer plus tard."
+    "calculationError": "Les résultats n'ont pas pu être calculés. Veuillez vérifier les montants saisis ou communiquer avec nous si le problème persiste."
 }

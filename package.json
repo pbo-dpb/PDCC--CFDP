@@ -1,12 +1,15 @@
 {
   "name": "pbotool-pdcc",
   "private": true,
+  "type": "module",
   "version": "0.0.1",
   "scripts": {
     "dev": "vite --host --port 8080",
     "build": "vite build",
     "stage": "vite build && zip -qq -r dist.zip dist",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test \"tests/*.test.mjs\"",
+    "check-workbook": "node scripts/check-workbook.mjs"
   },
   "dependencies": {
     "@heroicons/vue": "^2.2.0",

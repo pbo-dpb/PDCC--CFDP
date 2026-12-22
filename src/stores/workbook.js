@@ -1,10 +1,13 @@
+import { markRaw } from "vue";
 import { defineStore } from "pinia";
 
 import worksheetUrl from "../assets/payload.xlsx?url";
 import { read } from "xlsx";
 import Row from "../models/Row";
-const lambdaFunctionUrl = import.meta.env.VITE_LAMBDA_FUNCTION_URL;
-const viteDeploymentId = import.meta.env.VITE_DEPLOYMENT_ID;
+import {
+    createCalculator,
+    MACHINE_READABLE_SHEET_NAME,
+} from "../calculator/calculator.js";
 
 const storedUserValuesStorageKey = "pdcc-user-input";
 let storedUserValues = {};
@@ -13,30 +16,20 @@ try {
     storedUserValues = JSON.parse(rawUserValues);
 } catch (error) {}
 
-const MACHINE_READABLE_SHEET_NAME = "machine_readable";
-
 export const useWorkbookStore = defineStore("workbook", {
     state: () => ({
         loading: true,
-        loadingOutputsCells: false,
         error: null,
+        calculationFailed: false,
         workbook: null,
+        calculator: null,
         userValues: {},
         isDirty: false,
         processed: null,
-        versions: {
-            input: viteDeploymentId,
-            output: null,
-        },
+        deploymentId: import.meta.env.VITE_DEPLOYMENT_ID,
     }),
 
     getters: {
-        isBeingMaintained() {
-            if (!this.versions.input) return null;
-            if (this.versions.output === null) return null;
-            return this.versions.input !== this.versions.output;
-        },
-
         sheet: (state) => {
             const machineReadableSheet =
                 state.workbook.Sheets[MACHINE_READABLE_SHEET_NAME];
@@ -250,6 +243,7 @@ export const useWorkbookStore = defineStore("workbook", {
 
             const workbook = read(arrayBuffer);
             this.workbook = workbook;
+            this.calculator = markRaw(createCalculator(workbook));
         },
 
         instanciateUserValues() {
@@ -278,10 +272,7 @@ export const useWorkbookStore = defineStore("workbook", {
             this.userValues = userValues;
         },
 
-        async updateSheet() {
-            if (this.loadingOutputsCells) return;
-
-            this.loadingOutputsCells = true;
+        updateSheet() {
             // Update the sheet with the user values
 
             const userStoragePayload = {
@@ -314,37 +305,29 @@ export const useWorkbookStore = defineStore("workbook", {
                 }
             }
 
-            window.localStorage.setItem(
-                storedUserValuesStorageKey,
-                JSON.stringify(userStoragePayload),
-            );
-
-            // POST to AWS lambda function
-            const payload = JSON.stringify({
-                user_values: userValueCellValues,
-                requested_fields: this.requestedCells,
-            });
-
-            const response = await fetch(lambdaFunctionUrl, {
-                method: "POST",
-                body: payload,
-                headers: {
-                    Accept: "application/json",
-                    "Content-Type": "application/json",
-                },
-            });
-
-            if (!response.ok) {
-                this.error =
-                    "Error while updating the sheet. Please try again later.";
+            try {
+                window.localStorage.setItem(
+                    storedUserValuesStorageKey,
+                    JSON.stringify(userStoragePayload),
+                );
+            } catch (error) {
+                // Storage may be full or blocked; the calculation still works.
             }
 
-            const responseBody = await response.json();
-            this.processed = {
-                inputs: JSON.parse(JSON.stringify(this.userValues)),
-                outputs: responseBody,
-            };
-            this.loadingOutputsCells = false;
+            try {
+                this.processed = {
+                    inputs: JSON.parse(JSON.stringify(this.userValues)),
+                    outputs: this.calculator.calculate(
+                        userValueCellValues,
+                        this.requestedCells,
+                    ),
+                };
+                this.calculationFailed = false;
+            } catch (error) {
+                console.error(error);
+                this.processed = null;
+                this.calculationFailed = true;
+            }
         },
 
         clearUserInput() {
@@ -353,6 +336,7 @@ export const useWorkbookStore = defineStore("workbook", {
             this.isDirty = false;
             this.instanciateUserValues();
             this.processed = null;
+            this.calculationFailed = false;
         },
 
         async loadWorkbook(file) {
@@ -369,24 +353,6 @@ export const useWorkbookStore = defineStore("workbook", {
 
             this.instanciateUserValues();
             this.loading = false;
-        },
-
-        async retrieveCurrentLambdaWorkbookId() {
-            if (this.versions.output) return;
-
-            const response = await fetch(lambdaFunctionUrl, {
-                method: "GET",
-                headers: {
-                    Accept: "text/plain",
-                },
-            });
-
-            if (!response.ok) {
-                this.versions.output = false;
-            }
-
-            const responseBody = await response.text();
-            this.versions.output = responseBody;
         },
     },
 });

@@ -12,7 +12,9 @@ L'outil a été mis à jour afin de tenir compte des nouvelles projections des t
 
 ---
 
-## Configuration du côté client
+Documentation technique (en anglais) : [fonctionnement du système](docs/existing-system.md) et [améliorations](docs/improvements.md).
+
+## Configuration
 
 ### Installation du projet
 
@@ -32,20 +34,45 @@ npm run dev
 npm run build
 ```
 
-## Configuration du côté serveur
+### Exécution des tests
 
-### AWS Lambda
+```
+npm test
+```
 
-1. Créer une nouvelle couche avec les dépendances situées dans `server/requirements.txt`. La couche peut également être générée à l'aide d'une action GitHub (voir `.github/workflows/generate-lambda-layer.yml`).
+## Mise à jour du fichier Excel
 
-2. Copier ./src/assets/payload.xlsx dans le répertoire ./server.
+Les résultats sont calculés dans le navigateur à partir des formules du fichier `src/assets/payload.xlsx`. Les nouvelles formules, valeurs, étiquettes, lignes et années financières proviennent toutes de ce fichier : **la mise à jour de l'outil ne nécessite normalement aucune modification du code**.
 
-3. Zipper le contenu du répertoire ./server.
+1. Dans Excel, enregistrer le fichier avec quelques valeurs d'entrée différentes de zéro. L'étape 3 peut ainsi comparer les résultats à ceux d'Excel; les utilisateurs partent toujours de 0.
 
-4. Créer une nouvelle fonction Lambda qui utilise la couche créée à l'étape 1 et le fichier zip créé à l'étape 3.
+2. Remplacer `src/assets/payload.xlsx` en conservant le même nom de fichier.
 
-5. Définir la variable d'environnement `VITE_LAMBDA_FUNCTION_URL` sur l'URL de la fonction Lambda créée à l'étape 4.
+3. Vérifier que le fichier fonctionnera dans l'outil :
+
+    ```
+    npm run check-workbook
+    ```
+
+    Les erreurs (`ERROR`) doivent être corrigées dans Excel. Les avertissements (`WARNING`) n'empêchent pas la publication. Pour vérifier un fichier avant de remplacer l'actuel, exécuter `npm run check-workbook -- chemin/vers/fichier.xlsx`.
+
+4. Mettre à jour la date présentée aux utilisateurs dans `src/static-variables.js`.
+
+5. Essayer la nouvelle version localement avec `npm run dev`.
+
+6. Déployer (voir [Déploiement](#déploiement)) ou générer les ressources avec `npm run build`.
+
+> **Remarque :** `npm run build` ne vérifie pas le fichier Excel. Toujours effectuer l'étape 3 au préalable. L'action de déploiement effectue elle-même la vérification et s'arrête en cas d'erreur.
+
+### Quand faut-il modifier le code?
+
+- **Le fichier utilise une fonction non prise en charge.** Les fonctions prises en charge sont `SUM` (`SOMME`), `IF` (`SI`), `MAX`, `MIN`, `AVERAGE` (`MOYENNE`), `AND` (`ET`), `OR` (`OU`), `SUMPRODUCT` (`SOMMEPROD`) et `SUMIF` (`SOMME.SI`, critères numériques seulement). Pour toute autre fonction, la vérification indique la cellule et le nom anglais de la fonction. Il faut alors réécrire la formule dans Excel, ou ajouter la fonction à `src/calculator/functions.js` avec un test dans `tests/calculator.test.mjs`.
+- **La feuille `machine_readable` nécessite une nouvelle unité, un nouveau type de ligne ou une nouvelle colonne.**
+
+Les plages nommées, les tableaux Excel, les références à des colonnes entières (`A:A`) et les liens vers d'autres fichiers ne sont pas pris en charge. Utiliser plutôt des références de cellules ordinaires.
+
+Les règles relatives à la feuille `machine_readable` sont décrites dans la [documentation technique](docs/existing-system.md#the-machine_readable-contract) (en anglais).
 
 ## Déploiement
 
-Une action GitHub est utilisée pour générer automatiquement les ressources du côté client et déployer la fonction Lambda. Cette action peut être déclenchée manuellement à la demande. Voir `.github/workflows/deploy.yml`.
+Une action GitHub teste le calculateur, vérifie le classeur et génère les ressources. Cette action peut être déclenchée manuellement à la demande. Voir `.github/workflows/deploy.yml`.

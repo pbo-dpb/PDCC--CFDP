@@ -12,7 +12,9 @@ The tool has been updated to reflect the new interest rate projections from our 
 
 ---
 
-## Frontend setup
+Technical documentation: [how the system works](docs/existing-system.md) and [improvements](docs/improvements.md).
+
+## Setup
 
 ### Project setup
 
@@ -32,20 +34,45 @@ npm run dev
 npm run build
 ```
 
-## Backend setup
+### Runs the tests
 
-### AWS Lambda
+```
+npm test
+```
 
-1. Create a new layer with the dependencies located in `server/requirements.txt`. The layer can also be generated using a GitHub Action (see `.github/workflows/generate-lambda-layer.yml`).
+## Updating the spreadsheet
 
-2. Copy ./src/assets/payload.xlsx into the ./server directory.
+Results are calculated in the browser from the formulas in `src/assets/payload.xlsx`. New formulas, values, labels, rows and fiscal years all come from that file, so **updating the tool normally requires no code changes**.
 
-3. Zip the contents of the ./server directory.
+1. In Excel, save the spreadsheet with a few non-zero inputs. This lets step 3 compare results with Excel; users still start from 0.
 
-4. Create a new Lambda function that uses the layer created in step 1 and the zip file created in step 3.
+2. Replace `src/assets/payload.xlsx`, keeping the same file name.
 
-5. Set the `VITE_LAMBDA_FUNCTION_URL` environment variable to the URL of the Lambda function created in step 4.
+3. Check that the spreadsheet will work in the tool:
+
+    ```
+    npm run check-workbook
+    ```
+
+    Errors must be fixed in Excel. Warnings do not prevent publication. To check a file before replacing the current one, run `npm run check-workbook -- path/to/file.xlsx`.
+
+4. Update the date shown to users in `src/static-variables.js`.
+
+5. Try the new version locally with `npm run dev`.
+
+6. Deploy (see [Deployment](#deployment)), or build the assets with `npm run build`.
+
+> **Note:** `npm run build` does not check the spreadsheet. Always run step 3 first. The deployment action runs the check itself and stops if there are errors.
+
+### When a code change is needed
+
+- **The spreadsheet uses an unsupported function.** The supported functions are `SUM`, `IF`, `MAX`, `MIN`, `AVERAGE`, `AND`, `OR`, `SUMPRODUCT` and `SUMIF` (numeric criteria only). For any other, the check names the cell and the function. Either rewrite the formula in Excel, or add the function to `src/calculator/functions.js` with a test in `tests/calculator.test.mjs`.
+- **The `machine_readable` sheet needs a new unit, row type or column.**
+
+Named ranges, Excel tables, whole-column references (`A:A`) and links to other files are not supported. Use ordinary cell references instead.
+
+The rules for the `machine_readable` sheet are described in the [technical documentation](docs/existing-system.md#the-machine_readable-contract).
 
 ## Deployment
 
-A GitHub action is used to automatically generate the frontend assets and deploy the Lambda function. This action can be triggered manually on demand. See `.github/workflows/deploy.yml`.
+A GitHub action tests the calculator, checks the workbook and builds the assets. This action can be triggered manually on demand. See `.github/workflows/deploy.yml`.

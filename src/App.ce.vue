@@ -20,13 +20,7 @@
             class="h-8 w-8"
             v-if="workbookStore.loading"></LoadingIndicator>
         <ErrorBlock v-if="workbookStore.error"></ErrorBlock>
-        <ErrorBlock v-if="workbookStore.isBeingMaintained"></ErrorBlock>
-        <main
-            v-if="
-                !workbookStore.loading &&
-                !workbookStore.error &&
-                !workbookStore.isBeingMaintained
-            ">
+        <main v-if="!workbookStore.loading && !workbookStore.error">
             <FlexibleRow
                 class="sticky top-0 hidden border-b border-solid border-gray-300 bg-white md:grid dark:bg-gray-900"
                 aria-hidden="true">
@@ -72,11 +66,15 @@
                 <Button
                     type="primary"
                     @click="requestSheetUpdate"
-                    :disabled="!workbookStore.isDirty"
-                    :loading="workbookStore.loadingOutputsCells">
+                    :disabled="!workbookStore.isDirty">
                     {{ strings.cta }}
                 </Button>
             </div>
+
+            <ErrorBlock
+                v-if="workbookStore.calculationFailed"
+                class="mt-4"
+                :message="strings.calculationError"></ErrorBlock>
 
             <Outputs></Outputs>
         </main>
@@ -129,7 +127,6 @@
         mounted() {
             this.setPageTitle();
             this.loadCustomWorksheet();
-            this.workbookStore.retrieveCurrentLambdaWorkbookId();
         },
 
         watch: {

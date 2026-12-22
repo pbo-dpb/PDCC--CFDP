@@ -8,5 +8,5 @@
     "units_percents": "%",
     "ouputsTitle": "Results",
     "cta": "Calculate",
-    "maintenance": "Maintenance in progress. Please try again later."
+    "calculationError": "The results could not be calculated. Please check the amounts entered, or contact us if the problem persists."
 }

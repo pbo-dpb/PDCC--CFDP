@@ -6,14 +6,10 @@
                 class="flex flex-row gap-4 text-center font-mono text-gray-800 dark:text-white">
                 🔧
                 <span
-                    >Client: {{ workbookStore.versions.input }} ({{
+                    >{{ workbookStore.deploymentId }} ({{
                         currentlyLoadedPayloadLastUpdatedDate
                     }})</span
-                ><span v-if="workbookStore.versions.output !== null"
-                    >Server: {{ workbookStore.versions.output }}</span
-                ><loading-indicator
-                    v-else
-                    class="h-4 w-4"></loading-indicator>
+                >
             </div>
             <Button @click="switchLanguage">{{
                 language == "en" ? "fr" : "en"
@@ -28,7 +24,6 @@
     import Button from "./Button.vue";
     import { useLocalizationsStore } from "../stores/localizations.js";
     import { useWorkbookStore } from "../stores/workbook.js";
-    import LoadingIndicator from "./LoadingIndicator.vue";
 
     export default {
         data() {
@@ -38,7 +33,6 @@
         },
         components: {
             Button,
-            LoadingIndicator,
         },
         setup() {
             const workbookStore = useWorkbookStore();

@@ -77,10 +77,7 @@
                 return this.showBackEnd ? 1 : 0;
             },
             shouldHide() {
-                return (
-                    this.workbookStore.loadingOutputsCells ||
-                    !this.workbookStore.processed
-                );
+                return !this.workbookStore.processed;
             },
         },
         methods: {},
